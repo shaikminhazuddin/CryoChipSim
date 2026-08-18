@@ -25,6 +25,6 @@ class DesignConfig:
 
     # --- Process constants (28nm-class bulk CMOS, order-of-magnitude) ---
     process_node_nm: float = 28.0
-    k_dyn: float = 1.0                 # dynamic power fitting constant (calibrate in Phase 2)
+    k_dyn: float = 5.0522              # calibrated against SPICE (see calibrate.py)
     leakage_ref_W_per_um2: float = 5e-9  # leakage power density at 300K reference
     leakage_temp_exponent: float = 1.5   # empirical cryo leakage suppression exponent
