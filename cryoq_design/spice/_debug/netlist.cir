@@ -1,0 +1,40 @@
+* CryoQ-Design Phase 2 -- N-stage CMOS inverter chain
+* Auto-generated from DesignConfig: V=1.0, C=5e-14, n=5, f=100000000.0
+
+.model NMOS_MODEL NMOS (LEVEL=1 VTO=0.4 KP=200e-6 LAMBDA=0.01)
+.model PMOS_MODEL PMOS (LEVEL=1 VTO=-0.4 KP=100e-6 LAMBDA=0.01)
+
+Vvdd VDD 0 DC 1.0
+Vin in 0 PULSE(0 1.0 0 5.000e-10 5.000e-10 5.000e-09 1.000e-08)
+
+* --- Stage 1 ---
+M1p n1 in VDD VDD PMOS_MODEL W=2u L=0.18u
+M1n n1 in 0 0 NMOS_MODEL W=1u L=0.18u
+Cload1 n1 0 5e-14
+
+* --- Stage 2 ---
+M2p n2 n1 VDD VDD PMOS_MODEL W=2u L=0.18u
+M2n n2 n1 0 0 NMOS_MODEL W=1u L=0.18u
+Cload2 n2 0 5e-14
+
+* --- Stage 3 ---
+M3p n3 n2 VDD VDD PMOS_MODEL W=2u L=0.18u
+M3n n3 n2 0 0 NMOS_MODEL W=1u L=0.18u
+Cload3 n3 0 5e-14
+
+* --- Stage 4 ---
+M4p n4 n3 VDD VDD PMOS_MODEL W=2u L=0.18u
+M4n n4 n3 0 0 NMOS_MODEL W=1u L=0.18u
+Cload4 n4 0 5e-14
+
+* --- Stage 5 ---
+M5p n5 n4 VDD VDD PMOS_MODEL W=2u L=0.18u
+M5n n5 n4 0 0 NMOS_MODEL W=1u L=0.18u
+Cload5 n5 0 5e-14
+
+.tran 5.000e-11 5.000e-08
+
+.measure tran tpd trig v(in) val=0.5000 rise=2 targ v(n1) val=0.5000 fall=2
+.measure tran i_avg avg i(vvdd) from=3.000e-08 to=5.000e-08
+
+.end
