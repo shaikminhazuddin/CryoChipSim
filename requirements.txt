@@ -1,0 +1,9 @@
+# Phase 1 — Analytical electrical + thermal models
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+pandas>=2.1
+
+# Development / testing
+pytest>=8.0
+jupyter>=1.0
