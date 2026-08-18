@@ -53,7 +53,13 @@ def generate_inverter_chain_netlist(cfg: DesignConfig) -> str:
     lines.append(f".model NMOS_MODEL NMOS ({NMOS_MODEL})")
     lines.append(f".model PMOS_MODEL PMOS ({PMOS_MODEL})")
     lines.append("")
+
+    # Set the SPICE simulation temperature from DesignConfig.
+    lines.append(f".temp {cfg.stage_temp_K}")
+    lines.append("")
+
     lines.append(f"Vvdd VDD 0 DC {V}")
+
     lines.append(
         f"Vin in 0 PULSE(0 {V} 0 {rise_fall:.3e} {rise_fall:.3e} "
         f"{period/2:.3e} {period:.3e})"
