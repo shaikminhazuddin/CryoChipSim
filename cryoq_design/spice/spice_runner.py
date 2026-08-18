@@ -143,7 +143,7 @@ def run_spice_simulation(
     # 5. Validate measurements
     # ---------------------------------------------------------
 
-    if "tpd" not in parsed or "i_avg" not in parsed:
+    if "tphl" not in parsed or "tplh" not in parsed or "i_avg" not in parsed:
 
         raise RuntimeError(
             "ngspice ran, but tpd/i_avg were not found.\n\n"
@@ -160,7 +160,13 @@ def run_spice_simulation(
     # ---------------------------------------------------------
 
     # Propagation delay
-    tpd_s = abs(parsed["tpd"])
+    tphl_s = abs(parsed["tphl"])
+    tplh_s = abs(parsed["tplh"])
+
+    # Average propagation delay:
+    # tPHL = output high-to-low transition
+    # tPLH = output low-to-high transition
+    tpd_s = (tphl_s + tplh_s) / 2.0
 
     # NGSpice current through the supply voltage source can
     # be negative because of its sign convention.
@@ -175,11 +181,12 @@ def run_spice_simulation(
     # ---------------------------------------------------------
 
     return {
+        "tphl_s": tphl_s,
+        "tplh_s": tplh_s,
         "tpd_s": tpd_s,
         "p_total_W": p_total_W,
         "raw_measures": parsed,
     }
-
 
 # -------------------------------------------------------------
 # Standalone test

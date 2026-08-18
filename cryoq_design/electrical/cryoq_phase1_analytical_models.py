@@ -44,12 +44,64 @@ def electrical_model(cfg: DesignConfig) -> dict:
 
     p_total = p_dyn_total + p_leak_total
 
-    # --- Propagation delay ---
-    r_on_ref_ohm = 1000.0  # placeholder on-resistance at fanout=1
-    r_eq = r_on_ref_ohm * (1 + 0.1 * (cfg.fanout - 1))
-    t_pd_per_stage = 0.69 * r_eq * C
-    t_pd_total = t_pd_per_stage * n
+        # --- Propagation delay ---
+    # Physics-informed separate NMOS/PMOS effective-resistance model.
+    #
+    # For a MOSFET operating approximately in the linear region:
+    #
+    #     R_on ≈ 1 / (KP * (W/L) * (VGS - VTH))
+    #
+    # This gives the delay model explicit dependence on supply voltage,
+    # threshold voltage, transistor drive strength, and sizing.
 
+    V_TH_NMOS = 0.4
+    V_TH_PMOS = 0.4
+
+    # These match the educational MOSFET models in netlist_generator.py.
+    KP_NMOS = 200e-6
+    KP_PMOS = 100e-6
+
+    # These match the transistor dimensions in the SPICE netlist.
+    W_NMOS = 1.0
+    W_PMOS = 2.0
+    L_NMOS = 0.18
+    L_PMOS = 0.18
+
+    # Effective resistance scale.
+    # This is a compact analytical approximation, not a foundry parameter.
+    R_SCALE = 1.0
+
+    nmos_overdrive = max(V - V_TH_NMOS, 1e-3)
+    pmos_overdrive = max(V - V_TH_PMOS, 1e-3)
+
+    # NMOS pull-down resistance.
+    r_nmos = R_SCALE / (
+        KP_NMOS * (W_NMOS / L_NMOS) * nmos_overdrive
+    )
+
+    # PMOS pull-up resistance.
+    r_pmos = R_SCALE / (
+        KP_PMOS * (W_PMOS / L_PMOS) * pmos_overdrive
+    )
+
+    # Fanout increases the effective delay.
+    fanout_factor = 1 + 0.1 * (cfg.fanout - 1)
+
+    r_nmos *= fanout_factor
+    r_pmos *= fanout_factor
+
+    # Input rising → NMOS discharges output.
+    t_phl_per_stage = 0.69 * r_nmos * C
+
+    # Input falling → PMOS charges output.
+    t_plh_per_stage = 0.69 * r_pmos * C
+
+    # Average rise/fall propagation delay.
+    t_pd_per_stage = (
+        t_phl_per_stage + t_plh_per_stage
+    ) / 2.0
+
+    t_pd_total = t_pd_per_stage * n
     return {
         "p_dynamic_W": p_dyn_total,
         "p_leakage_W": p_leak_total,

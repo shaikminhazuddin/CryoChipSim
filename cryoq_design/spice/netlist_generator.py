@@ -78,9 +78,16 @@ def generate_inverter_chain_netlist(cfg: DesignConfig) -> str:
     lines.append("")
 
     # Propagation delay: input 50% rise -> first stage output 50% fall
+# Falling output: input rises -> NMOS pulls n1 down
     lines.append(
-        f".measure tran tpd trig v(in) val={V/2:.4f} rise=2 "
+        f".measure tran tphl trig v(in) val={V/2:.4f} rise=2 "
         f"targ v(n1) val={V/2:.4f} fall=2"
+    )
+
+    # Rising output: input falls -> PMOS pulls n1 up
+    lines.append(
+        f".measure tran tplh trig v(in) val={V/2:.4f} fall=2 "
+        f"targ v(n1) val={V/2:.4f} rise=2"
     )
     # Average supply current over the last 2 periods (steady-state window)
     t_start = total_time - 2 * period
